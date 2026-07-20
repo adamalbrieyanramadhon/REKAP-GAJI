@@ -3,230 +3,329 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap Gaji Nurfadhila</title>
+    <title>Rekap Gaji - Tema Capybara</title>
     <style>
+        /* Palet Warna Tema Capybara */
+        :root {
+            --bg-color: #EFE6D5;       
+            --container-bg: #FCFAF8;   
+            --text-main: #4A3B32;      
+            --btn-reset: #C87966;      
+            --btn-print: #7B904B;      
+            --table-head: #E4D5C7;     
+            --table-border: #D4C3B3;   
+            --bonus-bg: #F4E8C1;       
+            --total-bg: #D8C3A5;       
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
             padding: 20px;
+            display: flex;
+            justify-content: center;
         }
         .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
+            background-color: var(--container-bg);
             padding: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            border-radius: 8px;
+            border-radius: 16px;
+            border: 2px solid var(--table-border);
+            box-shadow: 0 8px 16px rgba(74, 59, 50, 0.1);
+            max-width: 500px;
+            width: 100%;
         }
         h2 {
             text-align: center;
-            color: #2c3e50;
+            color: var(--text-main);
             margin-bottom: 20px;
+            font-size: 26px;
+            line-height: 1.4;
         }
-        .action-bar {
-            margin-bottom: 20px;
+        .button-group {
             display: flex;
             gap: 10px;
-            justify-content: flex-end;
+            margin-bottom: 20px;
         }
-        .btn {
-            padding: 10px 20px;
+        button {
+            padding: 12px;
             border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
+            border-radius: 8px;
             color: white;
-            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
             font-size: 14px;
+            transition: opacity 0.2s;
         }
-        .btn-print { background-color: #007bff; }
-        .btn-reset { background-color: #dc3545; }
-
+        button:hover {
+            opacity: 0.85;
+        }
+        .btn-reset { background-color: var(--btn-reset); flex: 1; }
+        .btn-print { background-color: var(--btn-print); flex: 2; }
+        
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
-        }
-        th, td {
-            border: 1px solid #c1c1c1;
-            padding: 10px 5px;
             text-align: center;
         }
-        th {
-            background-color: #f8f9fa;
-            color: #333;
+        th, td {
+            border: 1px solid var(--table-border);
+            padding: 12px 5px;
         }
-        tr:nth-child(even) { background-color: #fcfcfc; }
+        th {
+            background-color: var(--table-head);
+            font-size: 14px;
+            color: var(--text-main);
+        }
+        .bonus-row { background-color: var(--bonus-bg); }
         
-        input[type="radio"], input[type="checkbox"] {
-            transform: scale(1.3);
+        /* Styling untuk Checkbox Bonus */
+        .bonus-text {
+            font-size: 12px;
+            color: #A0522D; 
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 5px;
             cursor: pointer;
         }
-
-        .special-date {
-            background-color: #fff3cd !important;
-        }
-        .bonus-label {
-            font-weight: bold;
-            color: #856404;
-            font-size: 0.85em;
+        .bonus-text input[type="checkbox"] {
+            cursor: pointer;
+            transform: scale(1.2);
+            accent-color: var(--btn-print);
         }
 
+        input[type="radio"] {
+            transform: scale(1.5);
+            cursor: pointer;
+            accent-color: var(--text-main); 
+            transition: transform 0.2s;
+        }
+        input[type="radio"]:active {
+            transform: scale(1.2); 
+        }
         .total-row {
-            background-color: #28a745 !important;
-            color: white;
             font-weight: bold;
-            font-size: 1.2em;
+            background-color: var(--total-bg);
+            font-size: 16px;
+            height: 50px;
         }
-        
+
+        /* --- BAGIAN ANIMASI --- */
+        @keyframes popText {
+            0% { transform: scale(1); color: var(--text-main); }
+            50% { transform: scale(1.3); color: var(--btn-print); font-weight: bold; }
+            100% { transform: scale(1); color: var(--text-main); }
+        }
+        .pop-anim {
+            animation: popText 0.4s ease-out;
+            display: inline-block;
+        }
+
+        #totalGaji {
+            display: inline-block;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .total-grow {
+            transform: scale(1.4);
+            color: #2e6015; 
+            text-shadow: 1px 1px 3px rgba(46, 96, 21, 0.4);
+        }
+
+        #congratsMessage {
+            display: none; 
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e5f2d9;
+            border: 2px dashed var(--btn-print);
+            border-radius: 12px;
+            color: #3f5223;
+            font-weight: bold;
+            font-size: 16px;
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: translateY(-20px) scale(0.8); }
+            50% { opacity: 1; transform: translateY(5px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
         @media print {
-            .action-bar, .no-print { display: none; }
-            body { background: white; padding: 0; }
-            .container { box-shadow: none; border: none; max-width: 100%; }
+            body { background-color: white; }
+            .container { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+            .button-group, #congratsMessage { display: none !important; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Rekap Gaji Nurfadhila</h2>
+    <h2>🦫 Rekap Gaji 🦫<br>Karyawan</h2>
     
-    <div class="action-bar">
-        <button onclick="resetData()" class="btn btn-reset">Reset Data</button>
-        <button onclick="window.print()" class="btn btn-print">Simpan PDF / Cetak</button>
+    <div class="button-group">
+        <button class="btn-reset" onclick="resetData()">Reset Data</button>
+        <button class="btn-print" onclick="window.print()">Simpan PDF / Cetak</button>
     </div>
 
-    <table>
+    <table id="gajiTable">
         <thead>
             <tr>
-                <th style="width: 10%;">Tgl</th>
-                <th style="width: 15%;">9 Jam<br><small>100rb</small></th>
-                <th style="width: 15%;">12 Jam<br><small>120rb</small></th>
-                <th style="width: 15%;">Libur<br><small>100rb</small></th>
-                <th style="width: 15%;">Bonus x2<br><small>(Khusus Tgl 25)</small></th>
-                <th style="width: 30%;">Bayaran</th>
+                <th>Tanggal</th>
+                <th>5 Jam<br>(100rb)</th>
+                <th>12 Jam<br>(120rb)</th>
+                <th>Libur<br>(100rb)</th>
+                <th>Bayaran</th>
             </tr>
         </thead>
-        <tbody id="tableBody"></tbody>
+        <tbody id="tableBody">
+            <!-- Baris tabel di-generate oleh JavaScript -->
+        </tbody>
         <tfoot>
             <tr class="total-row">
-                <td colspan="5" style="text-align: right; padding-right: 15px;">TOTAL GAJI:</td>
-                <td id="grandTotal">Rp 0</td>
+                <td colspan="4" style="text-align: right; padding-right: 15px;">Total Gaji:</td>
+                <td><span id="totalGaji">Rp0</span></td>
             </tr>
         </tfoot>
     </table>
-    <p style="font-size: 0.8em; color: #666; margin-top: 10px;">* Centang kolom Bonus x2 pada tanggal 25 jika mendapatkan lembur/bonus ganda.</p>
+
+    <!-- Elemen Pesan Selamat -->
+    <div id="congratsMessage">
+        🎉 Yeay! Semua rekap absen sudah terisi penuh! Saatnya gajian! 🦫💸
+    </div>
 </div>
 
 <script>
-    const PRICE_9_JAM = 100000;
-    const PRICE_12_JAM = 120000;
-    const PRICE_LIBUR = 100000;
-
-    const dateSequence = [
-        21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+    const dates = [
+        21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10
     ];
+    const totalDates = dates.length;
 
     const tableBody = document.getElementById('tableBody');
-    const grandTotalEl = document.getElementById('grandTotal');
+    const totalGajiEl = document.getElementById('totalGaji');
+    const congratsMsg = document.getElementById('congratsMessage');
 
-    const formatRupiah = (num) => {
-        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
-    };
+    function formatRupiah(angka) {
+        return 'Rp' + angka.toLocaleString('id-ID');
+    }
 
-    function renderTable() {
-        tableBody.innerHTML = '';
-        const savedData = JSON.parse(localStorage.getItem('gajiDataV3')) || {};
+    // Generate tabel
+    dates.forEach((date, index) => {
+        const tr = document.createElement('tr');
+        
+        const isBonus = (date === 25);
+        if (isBonus) { tr.classList.add('bonus-row'); }
 
-        dateSequence.forEach((date, index) => {
-            const tr = document.createElement('tr');
-            if (date === 25) tr.classList.add('special-date');
+        // Tambahkan checkbox khusus di tanggal 25
+        let dateDisplay = date;
+        if (isBonus) {
+            dateDisplay = `${date} 
+            <label class="bonus-text">
+                <input type="checkbox" id="bonusToggle"> x2 Bonus
+            </label>`;
+        }
+        
+        const groupName = `day_${index}`;
 
-            const rowData = savedData[index] || { status: 0, isBonus: false };
+        tr.innerHTML = `
+            <td>${dateDisplay}</td>
+            <td><input type="radio" name="${groupName}" value="100000"></td>
+            <td><input type="radio" name="${groupName}" value="120000"></td>
+            <td><input type="radio" name="${groupName}" value="100000"></td>
+            <td><span class="bayaran">Rp0</span></td>
+        `;
+        tableBody.appendChild(tr);
+    });
+
+    // Event listener untuk radio button DAN checkbox bonus
+    tableBody.addEventListener('change', function(e) {
+        // Cek jika yang diubah adalah radio button atau checkbox bonus
+        if (e.target.type === 'radio' || e.target.id === 'bonusToggle') {
+            const row = e.target.closest('tr');
             
-            // Kolom Bonus khusus tanggal 25
-            let bonusColumn = '<td>-</td>';
-            if (date === 25) {
-                bonusColumn = `
-                    <td>
-                        <input type="checkbox" id="bonus_${index}" 
-                        ${rowData.isBonus ? 'checked' : ''} 
-                        onchange="updateBonus(${index})">
-                        <br><span class="bonus-label">Ya</span>
-                    </td>`;
+            // Cari opsi radio yang sedang dipilih di baris tersebut
+            const checkedRadio = row.querySelector('input[type="radio"]:checked');
+            
+            if (checkedRadio) {
+                let value = parseInt(checkedRadio.value);
+                const isBonusRow = row.classList.contains('bonus-row');
+
+                // Jika ini baris bonus, cek apakah checkbox-nya dicentang
+                if (isBonusRow) {
+                    const bonusToggle = row.querySelector('#bonusToggle');
+                    if (bonusToggle && bonusToggle.checked) {
+                        value *= 2; // Kalikan 2 hanya jika dicentang
+                    }
+                }
+
+                // Update teks bayaran
+                const bayaranEl = row.querySelector('.bayaran');
+                bayaranEl.textContent = formatRupiah(value);
+                row.dataset.nilai = value; 
+                
+                // Jalankan animasi pop-up hanya saat memilih radio (agar tidak mengganggu saat mencentang checkbox)
+                if (e.target.type === 'radio') {
+                    bayaranEl.classList.remove('pop-anim');
+                    void bayaranEl.offsetWidth; // Trigger reflow
+                    bayaranEl.classList.add('pop-anim');
+                }
             }
-
-            tr.innerHTML = `
-                <td>${date}</td>
-                <td><input type="radio" name="row_${index}" value="1" ${rowData.status == 1 ? 'checked' : ''} onchange="updateStatus(${index}, 1)"></td>
-                <td><input type="radio" name="row_${index}" value="2" ${rowData.status == 2 ? 'checked' : ''} onchange="updateStatus(${index}, 2)"></td>
-                <td><input type="radio" name="row_${index}" value="3" ${rowData.status == 3 ? 'checked' : ''} onchange="updateStatus(${index}, 3)"></td>
-                ${bonusColumn}
-                <td id="subtotal_${index}" data-value="0">Rp 0</td>
-            `;
-            tableBody.appendChild(tr);
-            calculateRow(index, rowData.status, rowData.isBonus, date);
-        });
-        calculateGrandTotal();
-    }
-
-    window.updateStatus = function(index, status) {
-        const savedData = JSON.parse(localStorage.getItem('gajiDataV3')) || {};
-        const isBonus = savedData[index] ? savedData[index].isBonus : false;
-        
-        savedData[index] = { status: status, isBonus: isBonus };
-        localStorage.setItem('gajiDataV3', JSON.stringify(savedData));
-        
-        calculateRow(index, status, isBonus, dateSequence[index]);
-        calculateGrandTotal();
-    };
-
-    window.updateBonus = function(index) {
-        const checkbox = document.getElementById(`bonus_${index}`);
-        const savedData = JSON.parse(localStorage.getItem('gajiDataV3')) || {};
-        const currentStatus = savedData[index] ? savedData[index].status : 0;
-
-        savedData[index] = { status: currentStatus, isBonus: checkbox.checked };
-        localStorage.setItem('gajiDataV3', JSON.stringify(savedData));
-
-        calculateRow(index, currentStatus, checkbox.checked, dateSequence[index]);
-        calculateGrandTotal();
-    };
-
-    function calculateRow(index, status, isBonus, date) {
-        let pay = 0;
-        if (status == 1) pay = PRICE_9_JAM;
-        if (status == 2) pay = PRICE_12_JAM;
-        if (status == 3) pay = PRICE_LIBUR;
-
-        // Jika tanggal 25 dan checkbox dicentang, kalikan 2
-        if (date === 25 && isBonus && pay > 0) {
-            pay = pay * 2;
+            
+            hitungTotal();
+            cekKeterisian();
         }
+    });
 
-        const cell = document.getElementById(`subtotal_${index}`);
-        cell.innerText = formatRupiah(pay);
-        cell.dataset.value = pay;
-    }
-
-    function calculateGrandTotal() {
+    function hitungTotal() {
         let total = 0;
-        dateSequence.forEach((_, index) => {
-            const val = document.getElementById(`subtotal_${index}`).dataset.value || 0;
-            total += parseInt(val);
+        const rows = tableBody.querySelectorAll('tr');
+        rows.forEach(row => {
+            if (row.dataset.nilai) {
+                total += parseInt(row.dataset.nilai);
+            }
         });
-        grandTotalEl.innerText = formatRupiah(total);
+        totalGajiEl.textContent = formatRupiah(total);
     }
 
-    window.resetData = function() {
-        if(confirm("Hapus semua data rekap gaji?")) {
-            localStorage.removeItem('gajiDataV3');
-            renderTable();
+    function cekKeterisian() {
+        const checkedCount = document.querySelectorAll('input[type="radio"]:checked').length;
+        if (checkedCount === totalDates) {
+            totalGajiEl.classList.add('total-grow');
+            congratsMsg.style.display = 'block';
+        } else {
+            totalGajiEl.classList.remove('total-grow');
+            congratsMsg.style.display = 'none';
         }
     }
 
-    renderTable();
+    function resetData() {
+        if(confirm("Apakah Anda yakin ingin mereset semua data?")) {
+            // Reset Radio Button
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => radio.checked = false);
+
+            // Reset Checkbox Bonus
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+
+            // Reset Angka
+            const bayaranCells = document.querySelectorAll('.bayaran');
+            bayaranCells.forEach(cell => {
+                cell.textContent = 'Rp0';
+                cell.classList.remove('pop-anim');
+            });
+
+            const rows = tableBody.querySelectorAll('tr');
+            rows.forEach(row => delete row.dataset.nilai);
+
+            hitungTotal();
+            cekKeterisian(); 
+        }
+    }
 </script>
 
 </body>
