@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap Gaji - Tema Capybara</title>
+    <title>Rekap Gaji Nurfadhila</title>
     <style>
         /* Palet Warna Tema Capybara */
         :root {
@@ -164,7 +164,7 @@
 <body>
 
 <div class="container">
-    <h2>🦫 Rekap Gaji 🦫<br>Karyawan</h2>
+    <h2>🦫 Rekap Gaji 🦫<br>Untuk Nurfadhila</h2>
     
     <div class="button-group">
         <button class="btn-reset" onclick="resetData()">Reset Data</button>
@@ -194,14 +194,15 @@
 
     <!-- Elemen Pesan Selamat -->
     <div id="congratsMessage">
-        🎉 Yeay! Semua rekap absen sudah terisi penuh! Saatnya gajian! 🦫💸
+        🎉 Yeay! Semua rekap absen sudah terisi penuh! Saatnya gajian Nurfadhila! 🦫💸
     </div>
 </div>
 
 <script>
+    // Urutan tanggal dari 21 sampai 20
     const dates = [
         21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
     ];
     const totalDates = dates.length;
 
@@ -243,34 +244,29 @@
 
     // Event listener untuk radio button DAN checkbox bonus
     tableBody.addEventListener('change', function(e) {
-        // Cek jika yang diubah adalah radio button atau checkbox bonus
         if (e.target.type === 'radio' || e.target.id === 'bonusToggle') {
             const row = e.target.closest('tr');
             
-            // Cari opsi radio yang sedang dipilih di baris tersebut
             const checkedRadio = row.querySelector('input[type="radio"]:checked');
             
             if (checkedRadio) {
                 let value = parseInt(checkedRadio.value);
                 const isBonusRow = row.classList.contains('bonus-row');
 
-                // Jika ini baris bonus, cek apakah checkbox-nya dicentang
                 if (isBonusRow) {
                     const bonusToggle = row.querySelector('#bonusToggle');
                     if (bonusToggle && bonusToggle.checked) {
-                        value *= 2; // Kalikan 2 hanya jika dicentang
+                        value *= 2; 
                     }
                 }
 
-                // Update teks bayaran
                 const bayaranEl = row.querySelector('.bayaran');
                 bayaranEl.textContent = formatRupiah(value);
                 row.dataset.nilai = value; 
                 
-                // Jalankan animasi pop-up hanya saat memilih radio (agar tidak mengganggu saat mencentang checkbox)
                 if (e.target.type === 'radio') {
                     bayaranEl.classList.remove('pop-anim');
-                    void bayaranEl.offsetWidth; // Trigger reflow
+                    void bayaranEl.offsetWidth; 
                     bayaranEl.classList.add('pop-anim');
                 }
             }
@@ -304,15 +300,12 @@
 
     function resetData() {
         if(confirm("Apakah Anda yakin ingin mereset semua data?")) {
-            // Reset Radio Button
             const radios = document.querySelectorAll('input[type="radio"]');
             radios.forEach(radio => radio.checked = false);
 
-            // Reset Checkbox Bonus
             const checkboxes = document.querySelectorAll('input[type="checkbox"]');
             checkboxes.forEach(cb => cb.checked = false);
 
-            // Reset Angka
             const bayaranCells = document.querySelectorAll('.bayaran');
             bayaranCells.forEach(cell => {
                 cell.textContent = 'Rp0';
