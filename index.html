@@ -242,37 +242,45 @@
         tableBody.appendChild(tr);
     });
 
+    // Fungsi terpisah untuk memperbarui satu baris
+    function perbaruiBaris(row, animasikan = false) {
+        const checkedRadio = row.querySelector('input[type="radio"]:checked');
+        const bayaranEl = row.querySelector('.bayaran');
+        
+        if (checkedRadio) {
+            let value = parseInt(checkedRadio.value);
+            const isBonusRow = row.classList.contains('bonus-row');
+
+            if (isBonusRow) {
+                const bonusToggle = row.querySelector('#bonusToggle');
+                if (bonusToggle && bonusToggle.checked) {
+                    value *= 2; 
+                }
+            }
+
+            bayaranEl.textContent = formatRupiah(value);
+            row.dataset.nilai = value; 
+            
+            if (animasikan) {
+                bayaranEl.classList.remove('pop-anim');
+                void bayaranEl.offsetWidth; 
+                bayaranEl.classList.add('pop-anim');
+            }
+        } else {
+            bayaranEl.textContent = 'Rp0';
+            delete row.dataset.nilai;
+        }
+    }
+
     // Event listener untuk radio button DAN checkbox bonus
     tableBody.addEventListener('change', function(e) {
         if (e.target.type === 'radio' || e.target.id === 'bonusToggle') {
             const row = e.target.closest('tr');
             
-            const checkedRadio = row.querySelector('input[type="radio"]:checked');
-            
-            if (checkedRadio) {
-                let value = parseInt(checkedRadio.value);
-                const isBonusRow = row.classList.contains('bonus-row');
-
-                if (isBonusRow) {
-                    const bonusToggle = row.querySelector('#bonusToggle');
-                    if (bonusToggle && bonusToggle.checked) {
-                        value *= 2; 
-                    }
-                }
-
-                const bayaranEl = row.querySelector('.bayaran');
-                bayaranEl.textContent = formatRupiah(value);
-                row.dataset.nilai = value; 
-                
-                if (e.target.type === 'radio') {
-                    bayaranEl.classList.remove('pop-anim');
-                    void bayaranEl.offsetWidth; 
-                    bayaranEl.classList.add('pop-anim');
-                }
-            }
-            
+            perbaruiBaris(row, e.target.type === 'radio');
             hitungTotal();
             cekKeterisian();
+            simpanDataKeLokal(); // Auto-Save
         }
     });
 
@@ -298,6 +306,64 @@
         }
     }
 
+    // --- FITUR AUTO SAVE & LOAD YANG SUDAH DIPERBAIKI ---
+    
+    function simpanDataKeLokal() {
+        const dataGaji = {};
+        
+        // Simpan berdasarkan URUTAN/INDEKS radio button yang dipilih (0, 1, atau 2)
+        dates.forEach((_, index) => {
+            const groupName = `day_${index}`;
+            const radios = Array.from(document.querySelectorAll(`input[name="${groupName}"]`));
+            const checkedIndex = radios.findIndex(radio => radio.checked);
+            
+            if (checkedIndex !== -1) {
+                dataGaji[groupName] = checkedIndex; // Menyimpan 0, 1, atau 2
+            }
+        });
+
+        // Simpan status checkbox bonus tanggal 25
+        const bonusToggle = document.getElementById('bonusToggle');
+        if (bonusToggle) {
+            dataGaji['bonusChecked'] = bonusToggle.checked;
+        }
+
+        localStorage.setItem('rekapGajiNurfadhila', JSON.stringify(dataGaji));
+    }
+
+    function muatDataDariLokal() {
+        const dataLokal = localStorage.getItem('rekapGajiNurfadhila');
+        if (!dataLokal) return;
+
+        const dataGaji = JSON.parse(dataLokal);
+
+        // Pulihkan pilihan berdasarkan urutan kolom
+        dates.forEach((_, index) => {
+            const groupName = `day_${index}`;
+            if (dataGaji[groupName] !== undefined) {
+                const radios = document.querySelectorAll(`input[name="${groupName}"]`);
+                const savedIndex = dataGaji[groupName];
+                
+                // Centang radio button berdasarkan indeks kolom yang benar
+                if (radios[savedIndex]) {
+                    radios[savedIndex].checked = true;
+                }
+            }
+        });
+
+        // Pulihkan pilihan checkbox bonus
+        if (dataGaji['bonusChecked'] !== undefined) {
+            const bonusToggle = document.getElementById('bonusToggle');
+            if (bonusToggle) bonusToggle.checked = dataGaji['bonusChecked'];
+        }
+
+        // Hitung ulang tampilan tabel
+        const rows = tableBody.querySelectorAll('tr');
+        rows.forEach(row => perbaruiBaris(row, false));
+        hitungTotal();
+        cekKeterisian();
+    }
+
     function resetData() {
         if(confirm("Apakah Anda yakin ingin mereset semua data?")) {
             const radios = document.querySelectorAll('input[type="radio"]');
@@ -315,10 +381,15 @@
             const rows = tableBody.querySelectorAll('tr');
             rows.forEach(row => delete row.dataset.nilai);
 
+            localStorage.removeItem('rekapGajiNurfadhila');
+
             hitungTotal();
             cekKeterisian(); 
         }
     }
+
+    // Jalankan fungsi saat web dibuka/refresh
+    muatDataDariLokal();
 </script>
 
 </body>
